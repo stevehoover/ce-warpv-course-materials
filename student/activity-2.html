@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What does the optimizer do? &middot; Software&ndash;Hardware Stack Activities</title>
+<style>
+:root{--ink:#1d1d1f;--muted:#5b5b66;--line:#d9d9e0;--bg:#fbfbfc;--panel:#ffffff;
+--red:#c62828;--orange:#e07a00;--teal:#00796b;--keybg:#fff8e6;--keyline:#e9c46a;}
+*{box-sizing:border-box}
+html{font-size:16px}
+body{margin:0;background:var(--bg);color:var(--ink);
+font:1rem/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+nav.top{font-size:.875rem;color:var(--muted);margin-bottom:1.5rem}
+nav.top a{color:var(--muted)}
+h1{font-size:1.9rem;line-height:1.25;margin:.2rem 0 .4rem}
+.kicker{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);font-weight:600}
+.lede{color:var(--muted);font-size:1.05rem;margin:.2rem 0 1.5rem}
+h2{font-size:1.25rem;margin:2.4rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+h3{font-size:1.1rem;margin:1.8rem 0 .4rem}
+h4{font-size:1rem;margin:1.2rem 0 .3rem}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+code{background:#f0f0f4;padding:.05em .3em;border-radius:3px}
+pre{background:#f4f4f7;border:1px solid var(--line);border-radius:6px;padding:.8rem 1rem;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0}
+.panel{font-weight:600;color:#334}
+.meta{display:grid;grid-template-columns:max-content 1fr;gap:.35rem 1rem;background:var(--panel);
+border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem;margin:1rem 0}
+.meta dt{font-weight:600;color:var(--muted)}
+.meta dd{margin:0}
+.callout{border-left:4px solid var(--teal);background:#eef7f6;padding:.7rem 1rem;border-radius:0 6px 6px 0;margin:1rem 0}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.9rem 1.1rem 1rem;margin:1rem 0;position:relative}
+.step .tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+padding:.1rem .5rem;border-radius:999px;margin-right:.4rem;vertical-align:1px}
+.predict .tag{background:#fde8e8;color:var(--red)}
+.run .tag{background:#fff0dc;color:var(--orange)}
+.explain .tag{background:#e2f3f1;color:var(--teal)}
+.predict{border-left:4px solid var(--red)}
+.run{border-left:4px solid var(--orange)}
+.explain{border-left:4px solid var(--teal)}
+.step p:first-of-type{margin-top:.2rem}
+textarea{width:100%;min-height:3.2rem;border:1px dashed #b8b8c6;border-radius:6px;padding:.45rem .6rem;
+font:inherit;background:#fdfdfe;resize:vertical;margin-top:.3rem}
+textarea.tall{min-height:5.5rem}
+input.cell{width:100%;border:none;border-bottom:1px dashed #b8b8c6;font:inherit;background:transparent;padding:.1rem .2rem}
+table{border-collapse:collapse;width:100%;margin:.7rem 0;font-size:.95rem}
+th,td{border:1px solid var(--line);padding:.4rem .55rem;text-align:left;vertical-align:top}
+th{background:#f1f1f5;font-weight:600}
+td.c,th.c{text-align:center}
+td.nowrap{white-space:nowrap;font-size:.85rem;color:var(--muted)}
+.math{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#f6f6f9;border-radius:6px;
+padding:.6rem 1rem;margin:.6rem 0;white-space:pre;overflow-x:auto;font-size:.92rem}
+.key{background:var(--keybg);border:1px solid var(--keyline);border-radius:8px;padding:.7rem 1rem;margin:.8rem 0;font-size:.95rem}
+.key::before{content:"Instructor key";display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;
+text-transform:uppercase;color:#9a6b00;margin-bottom:.25rem}
+.key.verify::before{content:"Instructor key \2014\00A0verify before class"}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem;margin:1.2rem 0}
+.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;
+color:inherit;text-decoration:none}
+.card:hover{border-color:var(--teal)}
+.card .n{font-size:.8rem;color:var(--teal);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.card h3{margin:.25rem 0 .35rem}
+.card p{margin:0;color:var(--muted);font-size:.93rem}
+.pager{display:flex;justify-content:space-between;margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);font-size:.95rem}
+.pager a{color:var(--teal);text-decoration:none}
+.bx{display:inline-flex;align-items:center;justify-content:center;min-width:1.25em;height:1.25em;padding:0 .2em;
+border-radius:999px;font-size:.75em;font-weight:700;color:#fff;vertical-align:.12em;line-height:1}
+.pos{font-size:.85em;color:var(--muted)}
+.bx.r{background:var(--red)}.bx.o{background:var(--orange)}
+figure.shot{margin:1rem 0}
+figure.shot img{width:100%;border:1px solid var(--line);border-radius:8px;display:block}
+figure.shot figcaption{font-size:.88rem;color:var(--muted);margin-top:.4rem}
+figure.shot{cursor:zoom-in}
+figure.shot.zoom{position:fixed;inset:0;margin:0;background:rgba(0,0,0,.88);z-index:10;display:flex;align-items:center;justify-content:center;padding:1rem;cursor:zoom-out}
+figure.shot.zoom img{width:auto;max-width:100%;max-height:100%;border:none}
+figure.shot.zoom figcaption{display:none}
+footer{color:var(--muted);font-size:.82rem;margin-top:2rem}
+@media print{
+ body{background:#fff;font-size:11pt}
+ main{max-width:none;padding:0}
+ nav.top,.pager,footer{display:none}
+ .step,.meta,.key{break-inside:avoid}
+ textarea{border:1px solid #999;min-height:4rem}
+ h2{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a href="index.html">Software&ndash;Hardware Stack Activities</a></nav>
+<div class="kicker">Activity 2</div>
+<h1>What does the optimizer do?</h1>
+<p class="lede">Compile the same program with and without optimization, and measure what the compiler's choices cost the CPU.</p>
+
+<h2>Learning goals</h2>
+<ul>
+<li>Describe how optimization changes the assembly for the same source.</li>
+<li>Measure <code>cycle</code> and <code>instret</code> and compute CPI.</li>
+<li>Explain how the compiler can do work at compile time instead of run time.</li>
+</ul>
+
+<h2>Setup</h2>
+<p><em>New to the tool?</em> See <a href="index.html#getting-started">Getting started</a> for how to open the environment and run a program. Box numbers such as <span class="bx r">5</span> refer to the <a href="index.html#screen">annotated screenshot</a>.</p>
+<dl class="meta">
+<dt>Program</dt><dd>the <code>sum_to_n</code> example from Activity 1</dd>
+<dt>Compiler options</dt><dd>first <code>-O0 -march=rv32i -mabi=ilp32</code>, then <code>-O2 -march=rv32i -mabi=ilp32</code></dd>
+<dt>Pipeline depth</dt><dd>1 (single stage)</dd>
+<dt>ISA extensions</dt><dd>none</dd>
+</dl>
+<pre><code>int sum_to_n(int n) {
+    int s = 0;
+    for (int i = 1; i &lt;= n; i++)
+        s += i;
+    return s;
+}
+
+int main() {
+    return sum_to_n(9) - 45;   // 0 means the result was correct
+}</code></pre>
+<div class="callout"><strong>Reading numbers.</strong> <span class="panel">Int RF</span> <span class="pos">(left of <span class="bx r">5</span>)</span> and
+<span class="panel">DMem</span> <span class="bx r">5</span> show values in hexadecimal. In this worksheet, values are written in decimal
+with the hexadecimal form in parentheses, for example 64 (<code>0x40</code>). Write your answers the same way.</div>
+
+<h2>Part A: The unoptimized program</h2>
+<div class="step run"><span class="tag">Run</span><p>With <code>-O0</code>, run the program to <code>pass</code> and record the counters in <span class='panel'>CSRs</span> <span class="bx o">B</span>. If you did Activity 1, you already have these.</p></div>
+<table><tr><th>Options</th><th>cycle</th><th>instret</th><th>CPI</th><th>DMem words 22, 23 change?</th></tr><tr><td><code>-O0</code></td><td><input class="cell"></td><td><input class="cell"></td><td><input class="cell"></td><td><input class="cell"></td></tr></table>
+
+<h2>Part B: Turn on optimization</h2>
+<div class="step predict"><span class="tag">Predict</span><p>You will change <code>-O0</code> to <code>-O2</code>. The function is always called with 9, and <code>main</code> subtracts 45. What do you think the compiler will generate? Will the loop still run? Will <span class='panel'>DMem</span> words 22 and 23 still change?</p><textarea class="tall"></textarea></div>
+<div class="step run"><span class="tag">Run</span><p>Change the compiler option to <code>-O2</code>. Before running, read the <span class='panel'>Assembly</span> <span class="bx r">2</span> panel. What is left of <code>main</code>? Is <code>sum_to_n</code> still called?</p><textarea></textarea></div>
+<div class="step run"><span class="tag">Run</span><p>Run on WARP-V. Record the counters and check <span class='panel'>DMem</span> words 22 and 23.</p></div>
+<table><tr><th>Options</th><th>cycle</th><th>instret</th><th>CPI</th><th>DMem words 22, 23 change?</th></tr><tr><td><code>-O2</code></td><td><input class="cell"></td><td><input class="cell"></td><td><input class="cell"></td><td><input class="cell"></td></tr></table>
+
+
+<h2>Part C: Explain</h2>
+<div class="step explain"><span class="tag">Explain</span><p>The number of instructions dropped from about 124 to about 6. Where did the work go? Is the optimized program still correct, and how can you tell from the run?</p><textarea class="tall"></textarea></div>
+<div class="step explain"><span class="tag">Explain</span><p>CPI also changed. Why might a program with fewer instructions have a different CPI?</p><textarea class="tall"></textarea></div>
+
+
+<h2>Going further</h2>
+<div class="step run"><span class="tag">Run</span><p>Make the optimizer keep the loop: store <code>n</code> in a <code>volatile int</code> in <code>main</code> and pass that variable to <code>sum_to_n</code>. Compare the <code>-O2</code> loop with the <code>-O0</code> loop from Activity 1. Where do <code>i</code> and <code>s</code> live now?</p><textarea class="tall"></textarea></div>
+
+
+<div class="pager"><a href="activity-1.html">&larr; Activity 1</a><a href="activity-3.html">Activity 3: Same binary, different CPU &rarr;</a></div>
+<footer>Uses Compiler Explorer and the WARP-V RISC-V CPU in the Makerchip IDE. Answers typed into this page are not saved; print or copy them before closing the page.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follow a loop &middot; Software&ndash;Hardware Stack Activities</title>
+<style>
+:root{--ink:#1d1d1f;--muted:#5b5b66;--line:#d9d9e0;--bg:#fbfbfc;--panel:#ffffff;
+--red:#c62828;--orange:#e07a00;--teal:#00796b;--keybg:#fff8e6;--keyline:#e9c46a;}
+*{box-sizing:border-box}
+html{font-size:16px}
+body{margin:0;background:var(--bg);color:var(--ink);
+font:1rem/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:2.5rem 1.5rem 4rem}
+nav.top{font-size:.875rem;color:var(--muted);margin-bottom:1.5rem}
+nav.top a{color:var(--muted)}
+h1{font-size:1.9rem;line-height:1.25;margin:.2rem 0 .4rem}
+.kicker{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);font-weight:600}
+.lede{color:var(--muted);font-size:1.05rem;margin:.2rem 0 1.5rem}
+h2{font-size:1.25rem;margin:2.4rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--line)}
+h3{font-size:1.1rem;margin:1.8rem 0 .4rem}
+h4{font-size:1rem;margin:1.2rem 0 .3rem}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+code{background:#f0f0f4;padding:.05em .3em;border-radius:3px}
+pre{background:#f4f4f7;border:1px solid var(--line);border-radius:6px;padding:.8rem 1rem;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0}
+.panel{font-weight:600;color:#334}
+.meta{display:grid;grid-template-columns:max-content 1fr;gap:.35rem 1rem;background:var(--panel);
+border:1px solid var(--line);border-radius:8px;padding:1rem 1.2rem;margin:1rem 0}
+.meta dt{font-weight:600;color:var(--muted)}
+.meta dd{margin:0}
+.callout{border-left:4px solid var(--teal);background:#eef7f6;padding:.7rem 1rem;border-radius:0 6px 6px 0;margin:1rem 0}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.9rem 1.1rem 1rem;margin:1rem 0;position:relative}
+.step .tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+padding:.1rem .5rem;border-radius:999px;margin-right:.4rem;vertical-align:1px}
+.predict .tag{background:#fde8e8;color:var(--red)}
+.run .tag{background:#fff0dc;color:var(--orange)}
+.explain .tag{background:#e2f3f1;color:var(--teal)}
+.predict{border-left:4px solid var(--red)}
+.run{border-left:4px solid var(--orange)}
+.explain{border-left:4px solid var(--teal)}
+.step p:first-of-type{margin-top:.2rem}
+textarea{width:100%;min-height:3.2rem;border:1px dashed #b8b8c6;border-radius:6px;padding:.45rem .6rem;
+font:inherit;background:#fdfdfe;resize:vertical;margin-top:.3rem}
+textarea.tall{min-height:5.5rem}
+input.cell{width:100%;border:none;border-bottom:1px dashed #b8b8c6;font:inherit;background:transparent;padding:.1rem .2rem}
+table{border-collapse:collapse;width:100%;margin:.7rem 0;font-size:.95rem}
+th,td{border:1px solid var(--line);padding:.4rem .55rem;text-align:left;vertical-align:top}
+th{background:#f1f1f5;font-weight:600}
+td.c,th.c{text-align:center}
+td.nowrap{white-space:nowrap;font-size:.85rem;color:var(--muted)}
+.math{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#f6f6f9;border-radius:6px;
+padding:.6rem 1rem;margin:.6rem 0;white-space:pre;overflow-x:auto;font-size:.92rem}
+.key{background:var(--keybg);border:1px solid var(--keyline);border-radius:8px;padding:.7rem 1rem;margin:.8rem 0;font-size:.95rem}
+.key::before{content:"Instructor key";display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;
+text-transform:uppercase;color:#9a6b00;margin-bottom:.25rem}
+.key.verify::before{content:"Instructor key \2014\00A0verify before class"}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem;margin:1.2rem 0}
+.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;
+color:inherit;text-decoration:none}
+.card:hover{border-color:var(--teal)}
+.card .n{font-size:.8rem;color:var(--teal);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.card h3{margin:.25rem 0 .35rem}
+.card p{margin:0;color:var(--muted);font-size:.93rem}
+.pager{display:flex;justify-content:space-between;margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);font-size:.95rem}
+.pager a{color:var(--teal);text-decoration:none}
+.bx{display:inline-flex;align-items:center;justify-content:center;min-width:1.25em;height:1.25em;padding:0 .2em;
+border-radius:999px;font-size:.75em;font-weight:700;color:#fff;vertical-align:.12em;line-height:1}
+.pos{font-size:.85em;color:var(--muted)}
+.bx.r{background:var(--red)}.bx.o{background:var(--orange)}
+figure.shot{margin:1rem 0}
+figure.shot img{width:100%;border:1px solid var(--line);border-radius:8px;display:block}
+figure.shot figcaption{font-size:.88rem;color:var(--muted);margin-top:.4rem}
+figure.shot{cursor:zoom-in}
+figure.shot.zoom{position:fixed;inset:0;margin:0;background:rgba(0,0,0,.88);z-index:10;display:flex;align-items:center;justify-content:center;padding:1rem;cursor:zoom-out}
+figure.shot.zoom img{width:auto;max-width:100%;max-height:100%;border:none}
+figure.shot.zoom figcaption{display:none}
+footer{color:var(--muted);font-size:.82rem;margin-top:2rem}
+@media print{
+ body{background:#fff;font-size:11pt}
+ main{max-width:none;padding:0}
+ nav.top,.pager,footer{display:none}
+ .step,.meta,.key{break-inside:avoid}
+ textarea{border:1px solid #999;min-height:4rem}
+ h2{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+<nav class="top"><a href="index.html">Software&ndash;Hardware Stack Activities</a></nav>
+<div class="kicker">Activity 1</div>
+<h1>Follow a loop</h1>
+<p class="lede">Follow one loop through every layer of the stack: from the C source, to assembly, to machine code, to the registers and memory of the running CPU.</p>
+
+<h2>Learning goals</h2>
+<ul>
+<li>Match a C loop to its assembly and to its encoding in instruction memory.</li>
+<li>Recognise one register under its different names: ABI name, register-file label, and register number.</li>
+<li>Compute where a local variable lives in memory from the stack pointer, the frame pointer, and an offset.</li>
+<li>Relate a program's work to the CPU's <code>cycle</code> and <code>instret</code> counters.</li>
+</ul>
+
+<h2>Setup</h2>
+<p><em>New to the tool?</em> See <a href="index.html#getting-started">Getting started</a> for how to open the environment and run a program. Box numbers such as <span class="bx r">5</span> refer to the <a href="index.html#screen">annotated screenshot</a>.</p>
+<dl class="meta">
+<dt>Program</dt><dd>the preloaded <code>sum_to_n</code> example (below)</dd>
+<dt>Compiler options</dt><dd><code>-O0 -march=rv32i -mabi=ilp32</code> (the default)</dd>
+<dt>Pipeline depth</dt><dd>1 (single stage)</dd>
+<dt>ISA extensions</dt><dd>none</dd>
+</dl>
+<pre><code>int sum_to_n(int n) {
+    int s = 0;
+    for (int i = 1; i &lt;= n; i++)
+        s += i;
+    return s;
+}
+
+int main() {
+    return sum_to_n(9) - 45;   // 0 means the result was correct
+}</code></pre>
+<div class="callout"><strong>Reading numbers.</strong> <span class="panel">Int RF</span> <span class="pos">(left of <span class="bx r">5</span>)</span> and
+<span class="panel">DMem</span> <span class="bx r">5</span> show values in hexadecimal. In this worksheet, values are written in decimal
+with the hexadecimal form in parentheses, for example 64 (<code>0x40</code>). Write your answers the same way.</div>
+
+
+<h2>Part A: From source to assembly</h2>
+<p>Click <strong>Run on WARP-V</strong>. While it builds, look at the <span class="panel">Assembly</span> <span class="bx r">2</span> panel. When the visualization appears, step past reset before you start tracing.</p>
+<div class="step run"><span class="tag">Run</span><p>Find the body of the loop. It starts at the label <code>.L3</code>. Which C statement does it implement? Click a line of the loop in the <span class='panel'>Source</span> <span class="bx o">D</span> editor and note which assembly lines are highlighted.</p><textarea></textarea></div>
+<div class="step run"><span class="tag">Run</span><p>Find the two instructions that initialise the variables, near the start of <code>sum_to_n</code>: <code>int s = 0</code> and <code>int i = 1</code>. Write each instruction and the offset from <code>s0</code> where it stores the variable.</p></div>
+<table><tr><th>Variable</th><th>Store instruction</th><th>Offset from s0</th></tr><tr><td><code>s</code></td><td><input class="cell"></td><td><input class="cell"></td></tr><tr><td><code>i</code></td><td><input class="cell"></td><td><input class="cell"></td></tr></table>
+
+
+<h2>Part B: From assembly to machine code</h2>
+<div class="step run"><span class="tag">Run</span><p>Find the loop's branch, <code>bge</code>, in <span class='panel'>Instr. Memory</span> <span class="bx r">3</span>. Copy its 32-bit encoding.</p><textarea></textarea></div>
+<p>RISC-V branches use the B-type format. Split the encoding into its fields:</p>
+<table><tr><th>imm[12|10:5]</th><th>rs2</th><th>rs1</th><th>funct3</th><th>imm[4:1|11]</th><th>opcode</th></tr><tr><td><input class="cell"></td><td><input class="cell"></td><td><input class="cell"></td><td><input class="cell"></td><td><input class="cell"></td><td><input class="cell"></td></tr></table>
+<div class="step explain"><span class="tag">Explain</span><p>Which registers does the branch compare? Check them against the <span class='panel'>Assembly</span> panel. Reassemble the immediate and explain where the branch jumps to.</p><textarea class="tall"></textarea></div>
+
+
+<h2>Part C: One register, three names</h2>
+<p>The compiler writes the frame pointer as <code>s0</code>. The same register appears in other views under other names.</p>
+<div class="step run"><span class="tag">Run</span><p>Find register 8 in each view and write the name it uses there.</p></div>
+<table><tr><th>View</th><th>Name for register 8</th></tr><tr><td><span class='panel'>Assembly</span></td><td><input class="cell"></td></tr><tr><td><span class='panel'>Int RF</span> (row 8)</td><td><input class="cell"></td></tr><tr><td><span class='panel'>Instruction</span> <span class="bx r">4</span> (decoded)</td><td><input class="cell"></td></tr></table>
+
+
+<p>The startup code sets the stack pointer to 128 (<code>0x80</code>). Each function then reserves a stack frame by subtracting from <code>sp</code>: <code>main</code> reserves 16 bytes and <code>sum_to_n</code> reserves 48 (look for <code>addi sp,sp,-16</code> and <code>addi sp,sp,-48</code>).</p>
+<div class="step predict"><span class="tag">Predict</span><p>What will <code>sp</code> be inside <code>sum_to_n</code>? What will <code>s0</code> be after <code>addi s0,sp,48</code>? Give each in decimal and hex.</p><textarea></textarea></div>
+<div class="step run"><span class="tag">Run</span><p>Step forward until <code>addi s0,sp,48</code> in <code>sum_to_n</code>'s prologue is highlighted. Keep stepping until <code>fp</code> in <span class='panel'>Int RF</span> changes. Record <code>sp</code> and <code>fp</code> before and after.</p><textarea></textarea></div>
+
+
+<h2>Part D: Find the variables in memory</h2>
+<p><span class="panel">DMem</span> is organised in 4-byte words: byte address <em>a</em> is in word <em>a</em>&nbsp;/&nbsp;4.</p>
+<div class="step predict"><span class="tag">Predict</span><p>Using <code>s0</code> and the offsets from Part A, compute the address and <span class='panel'>DMem</span> word of each variable. Then predict each variable's value when the loop finishes, in decimal and hex.</p><textarea class="tall"></textarea></div>
+
+<div class="step run"><span class="tag">Run</span><p>Step through the loop and watch your two <span class='panel'>DMem</span> words. Record the values each time <code>i</code> changes.</p></div>
+<table><tr><th>Iteration</th><th>i (word ___)</th><th>s (word ___)</th></tr><tr><td>1</td><td><input class="cell"></td><td><input class="cell"></td></tr><tr><td>2</td><td><input class="cell"></td><td><input class="cell"></td></tr><tr><td>3</td><td><input class="cell"></td><td><input class="cell"></td></tr><tr><td>4</td><td><input class="cell"></td><td><input class="cell"></td></tr><tr><td>5</td><td><input class="cell"></td><td><input class="cell"></td></tr><tr><td>6</td><td><input class="cell"></td><td><input class="cell"></td></tr><tr><td>7</td><td><input class="cell"></td><td><input class="cell"></td></tr><tr><td>8</td><td><input class="cell"></td><td><input class="cell"></td></tr><tr><td>9</td><td><input class="cell"></td><td><input class="cell"></td></tr><tr><td>10</td><td><input class="cell"></td><td><input class="cell"></td></tr></table>
+<div class="step explain"><span class="tag">Explain</span><p>Did the words you computed change as the loop ran? Explain why <code>i</code> ends at 10, not 9, and why both variables are stored in memory rather than kept in registers.</p><textarea class="tall"></textarea></div>
+
+
+<h2>Part E: Count the work</h2>
+<div class="step predict"><span class="tag">Predict</span><p>How many instructions do you think the whole program executes? How many cycles will the single-stage CPU take?</p><textarea></textarea></div>
+<div class="step run"><span class="tag">Run</span><p>Step to the end of the run (the program ends at <code>pass</code>). Read <code>cycle</code> and <code>instret</code> in <span class='panel'>CSRs</span> <span class="bx o">B</span>.</p><textarea></textarea></div>
+<table><tr><th>cycle</th><th>instret</th><th>CPI = cycle / instret</th></tr><tr><td><input class="cell"></td><td><input class="cell"></td><td><input class="cell"></td></tr></table>
+<div class="step explain"><span class="tag">Explain</span><p>Compare the step counter shown by the simulator with the <code>cycle</code> CSR at the same moment. Why might they differ? Why is CPI above 1 even on a single-stage CPU?</p><textarea class="tall"></textarea></div>
+
+
+<h2>Wrap-up</h2>
+<div class="step explain"><span class="tag">Explain</span><p>In two or three sentences, describe the path of the statement <code>s += i</code> from the source line to the value that changes in <span class='panel'>DMem</span>.</p><textarea class="tall"></textarea></div>
+
+<div class="pager"><span></span><a href="activity-2.html">Activity 2: What does the optimizer do? &rarr;</a></div>
+<footer>Uses Compiler Explorer and the WARP-V RISC-V CPU in the Makerchip IDE. Answers typed into this page are not saved; print or copy them before closing the page.</footer>
+</main>
+</body>
+</html>
