@@ -24,7 +24,7 @@
 <p><em>New to the tool?</em> See <a href="index.html#getting-started">Getting started</a> for how to open the environment and run a program. Box numbers such as <span class="bx r">5</span> refer to the <a href="index.html#screen">annotated screenshot</a>.</p>
 <dl class="meta">
 <dt>Program</dt><dd><code>add_one</code> in C, then in Fortran (below)</dd>
-<dt>Compiler options</dt><dd><code>-O0 -march=rv32i -mabi=ilp32</code> (the default)</dd>
+<dt>Compiler options</dt><dd><code>-O0 -march=rv32i -mabi=ilp32</code></dd>
 <dt>Pipeline depth</dt><dd>1 (single stage)</dd>
 <dt>ISA extensions</dt><dd>none</dd><dt>Language</dt><dd>C first, then switch the Compiler Explorer language to Fortran</dd>
 </dl>
@@ -71,7 +71,7 @@ with the hexadecimal form in parentheses, for example 64 (<code>0x40</code>). Wr
 
 
 <h2>Part D: A pointer stored in memory</h2>
-<div class="step run"><span class="tag">Run</span><p>Inside <code>add_one_</code>, the function saves <code>a0</code> into its own stack frame before using it. Find the <span class='panel'>DMem</span> word that holds the value 104 (<code>0x68</code>).</p><textarea></textarea></div>
+<div class="step run"><span class="tag">Run</span><p>Inside <code>add_one_</code>, the function saves <code>a0</code> into its own stack frame before using it. Find the <span class='panel'>DMem</span> word that holds the address you read in <code>a0</code> in Part C.</p><textarea></textarea></div>
 <div id="D2" class="step explain"><span class="tag">Explain</span><p>Two words in memory are now related: one holds 41 and one holds the address of the 41. Explain this relationship in your own words. How would the same idea look in C?</p><textarea class="tall"></textarea></div>
 
 

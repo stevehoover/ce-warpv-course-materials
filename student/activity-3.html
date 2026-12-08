@@ -23,11 +23,23 @@
 <h2>Setup</h2>
 <p><em>New to the tool?</em> See <a href="index.html#getting-started">Getting started</a> for how to open the environment and run a program. Box numbers such as <span class="bx r">5</span> refer to the <a href="index.html#screen">annotated screenshot</a>.</p>
 <dl id="setup-2" class="meta">
-<dt>Program</dt><dd>the <code>sum_to_n</code> example</dd>
+<dt>Program</dt><dd><code>sum_to_n</code> with a <code>volatile</code> argument (below)</dd>
 <dt>Compiler options</dt><dd><code>-O2 -march=rv32i -mabi=ilp32</code></dd>
 <dt>Pipeline depth</dt><dd>1, then 4, then 6</dd>
 <dt>ISA extensions</dt><dd>none</dd>
 </dl>
+<pre><code>int sum_to_n(int n) {
+    int s = 0;
+    for (int i = 1; i &lt;= n; i++)
+        s += i;
+    return s;
+}
+
+int main() {
+    volatile int n = 9;
+    return sum_to_n(n) - 45;   // 0 means the result was correct
+}</code></pre>
+<p><code>volatile</code> tells the compiler that <code>n</code> may change in ways it cannot see, so the program must read <code>n</code> from memory when it runs. The compiler can no longer compute the answer itself, as it did in Activity 2, so even at <code>-O2</code> the loop runs on the CPU.</p>
 
 
 <h2>Part A: Predict</h2>
@@ -39,7 +51,8 @@
 
 
 <h2>Part C: Find the lost cycles</h2>
-<div id="C1" class="step run"><span class="tag">Run</span><p>At depth 6, step through the <span class='panel'>Cycle-Level Behavior</span> <span class="pos">(below <span class="bx o">B</span>)</span> pipeline diagram. Find one hazard (an arc: an instruction waiting for a result, such as a load's data) and one bad-path instruction (grey: fetched, then discarded without retiring). For each, note the instruction and what it was waiting for or why it was discarded. If you see a replayed instruction, note it too. (See <a href='index.html#getting-started'>Reading the pipeline diagram</a>.)</p><textarea class="tall"></textarea></div>
+<div class="step run"><span class="tag">Run</span><p>At depth 6, step through the <span class='panel'>Cycle-Level Behavior</span> <span class="pos">(below <span class="bx o">B</span>)</span> pipeline diagram. Look where <code>main</code> reads <code>n</code>, and at the loop's branch. Find one hazard (an arc: an instruction waiting for a result, such as a load's data) and one bad-path instruction (grey: fetched, then discarded without retiring). For each, note the instruction and what it was waiting for or why it was discarded. If you see a replayed instruction, note it too. (See <a href='index.html#pipeline-diagram'>Reading the pipeline diagram</a>.)</p><textarea class="tall"></textarea></div>
+<div id="C2" class="step run"><span class="tag">Run</span><p>Still at depth 6, read <code>cycle</code> each time the loop's <code>add</code> executes, and work out how many cycles each iteration takes. Do all iterations take the same time? Why might the loop get faster after its first iterations, and what happens on the last one?</p><textarea class="tall"></textarea></div>
 
 
 <h2>Part D: Explain</h2>

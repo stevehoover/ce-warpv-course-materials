@@ -25,7 +25,7 @@
 <p><em>New to the tool?</em> See <a href="index.html#getting-started">Getting started</a> for how to open the environment and run a program. Box numbers such as <span class="bx r">5</span> refer to the <a href="index.html#screen">annotated screenshot</a>.</p>
 <dl class="meta">
 <dt>Program</dt><dd>the preloaded <code>sum_to_n</code> example (below)</dd>
-<dt>Compiler options</dt><dd><code>-O0 -march=rv32i -mabi=ilp32</code> (the default)</dd>
+<dt>Compiler options</dt><dd><code>-O0 -march=rv32i -mabi=ilp32</code></dd>
 <dt>Pipeline depth</dt><dd>1 (single stage)</dd>
 <dt>ISA extensions</dt><dd>none</dd>
 </dl>
@@ -52,10 +52,10 @@ with the hexadecimal form in parentheses, for example 64 (<code>0x40</code>). Wr
 
 
 <h2>Part B: From assembly to machine code</h2>
-<div class="step run"><span class="tag">Run</span><p>Find the loop's branch, <code>bge</code>, in <span class='panel'>Instr. Memory</span> <span class="bx r">3</span>. Copy its 32-bit encoding.</p><textarea></textarea></div>
+<div class="step run"><span class="tag">Run</span><p>In the <span class='panel'>Assembly</span> <span class="bx r">2</span> panel, the loop's branch is <code>ble a4,a5,.L3</code> (branch if less than or equal). RISC-V has no <code>ble</code> instruction, so the assembler replaced it. Find the branch in <span class='panel'>Instr. Memory</span> <span class="bx r">3</span>, and copy the instruction it shows and its 32-bit encoding.</p><textarea></textarea></div>
 <p>RISC-V branches use the B-type format. Split the encoding into its fields:</p>
 <table><tr><th>imm[12|10:5]</th><th>rs2</th><th>rs1</th><th>funct3</th><th>imm[4:1|11]</th><th>opcode</th></tr><tr><td><input class="cell"></td><td><input class="cell"></td><td><input class="cell"></td><td><input class="cell"></td><td><input class="cell"></td><td><input class="cell"></td></tr></table>
-<div id="B4" class="step explain"><span class="tag">Explain</span><p>Which registers does the branch compare? Check them against the <span class='panel'>Assembly</span> panel. Reassemble the immediate and explain where the branch jumps to.</p><textarea class="tall"></textarea></div>
+<div id="B4" class="step explain"><span class="tag">Explain</span><p>Which registers do rs1 and rs2 name? Why are they in the opposite order from <code>ble a4,a5</code>, and why does the branch still do the same thing? Reassemble the immediate and explain where the branch jumps to.</p><textarea class="tall"></textarea></div>
 
 
 <h2>Part C: One register, three names</h2>

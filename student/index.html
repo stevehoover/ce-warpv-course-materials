@@ -28,13 +28,13 @@ instruction memory, builds the CPU, simulates it, and shows its execution step b
 <h4>Compile, configure, run</h4>
 <ol>
 <li><strong>Write or edit your program</strong> in Compiler Explorer's source editor. The example sums the numbers from 1 to <em>n</em> and returns 0 from <code>main</code> if the answer is right.</li>
-<li><strong>Set the compiler options</strong> in Compiler Explorer's options field (for example <code>-O0</code> for no optimization). Compiler Explorer recompiles automatically, and the assembly appears beside the source.</li>
-<li><strong>Configure the CPU</strong> in the WARP-V configurator: choose the <span class="panel">Pipeline Depth</span> and any <span class="panel">ISA Extensions</span> (such as M for multiply). Each worksheet's Setup box gives the settings to use.</li>
+<li><strong>Set the compiler options</strong> in Compiler Explorer's options field (for example <code>-O0</code> for no optimization; it starts at <code>-O2</code>). Compiler Explorer recompiles automatically, and the assembly appears beside the source.</li>
+<li><strong>Configure the CPU</strong> in the WARP-V configurator: choose the <span class="panel">Pipeline Depth</span> (it starts at 4) and any <span class="panel">ISA Extensions</span> (such as M for multiply). Each worksheet's Setup box gives the settings to use; check them before every run.</li>
 <li><strong>Click Run on WARP-V.</strong> Your assembly is copied into the CPU's hardware description, where it becomes the contents of the CPU's instruction memory. Makerchip then builds and simulates the CPU.</li>
 <li><strong>Open the visualization.</strong> It shows, side by side, your source program, the compiled assembly, the program as it sits in instruction memory (in binary and assembly form), and the CPU executing it.</li>
 <li><strong>Skip past reset.</strong> The simulation begins with the CPU in reset. Step forward until instructions start being fetched from instruction memory; from then on, each step shows the CPU fetching, decoding, reading and writing registers, and reading and writing memory.</li>
 </ol>
-<h4>Reading the pipeline diagram</h4>
+<h4 id="pipeline-diagram">Reading the pipeline diagram</h4>
 <p>The <span class="panel">Cycle-Level Behavior</span> view is a waterfall diagram: each row is an instruction and time runs left to right, so you can see which stage each instruction is in on each cycle.</p>
 <ul>
 <li><strong>Arcs</strong> mark hazards, for example a load whose data an instruction is waiting for.</li>
@@ -53,7 +53,7 @@ instruction memory, builds the CPU, simulates it, and shows its execution step b
 <tr><td class="c"><span class="bx o">C</span></td><td>Compiler options, <span class="panel">Pipeline Depth</span>, <span class="panel">ISA Extensions</span></td><td>What you change between runs: how the program is compiled (options field, top) and what CPU runs it (WARP-V configurator, right). The <strong>Run on WARP-V</strong> button is below the assembly output.</td></tr>
 <tr><td class="c"><span class="bx r">1</span></td><td><span class="panel">Program</span></td><td>Your source in the visualization, with the line of the current instruction highlighted.</td></tr>
 <tr><td class="c"><span class="bx r">2</span></td><td><span class="panel">Assembly</span></td><td>The compiled assembly, with labels such as <code>.L3</code> and ABI register names such as <code>sp</code> and <code>s0</code>.</td></tr>
-<tr><td class="c"><span class="bx r">3</span></td><td><span class="panel">Instr. Memory</span></td><td>Each instruction as it sits in the CPU's instruction memory, in assembly form and as its 32-bit binary encoding.</td></tr>
+<tr><td class="c"><span class="bx r">3</span></td><td><span class="panel">Instr. Memory</span></td><td>Each instruction as it sits in the CPU's instruction memory, in assembly form and as its 32-bit binary encoding. Pseudo-instructions from the assembly, such as <code>li</code>, <code>mv</code>, <code>call</code> and <code>ble</code>, appear here as the real instructions that replace them (<code>ADDI</code>, <code>JAL</code>, <code>BGE</code>, &hellip;).</td></tr>
 <tr><td class="c"><span class="bx r">4</span></td><td><span class="panel">Instruction</span></td><td>The instruction being executed, decoded, with register numbers (<code>x2</code>, <code>x8</code>, &hellip;) and operand values.</td></tr>
 <tr><td class="c nowrap">left of <span class="bx r">5</span></td><td><span class="panel">Int RF</span></td><td>The integer register file, in hexadecimal, between <span class="panel">CSRs</span> and <span class="panel">DMem</span>. Some registers appear under ABI names: <code>x8</code> is listed as <code>fp</code>.</td></tr>
 <tr><td class="c"><span class="bx r">5</span></td><td><span class="panel">DMem</span></td><td>Data memory, in hexadecimal, one row per 4-byte word (far right).</td></tr>
